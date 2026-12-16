@@ -1,0 +1,11 @@
+{
+  "name": "manito",
+  "version": "0.1.0",
+  "private": true,
+  "description": "송년회 마니또 추첨·배포·공개 (정적 웹앱, 빌드 없음)",
+  "scripts": {
+    "test": "node --test tests/logic.test.js",
+    "test:e2e": "node tests/e2e.js"
+  },
+  "license": "UNLICENSED"
+}
