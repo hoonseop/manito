@@ -41,7 +41,7 @@
 
   function copyText(giver) {
     var url = linkFor(giver);
-    return state.copyMode === 'msg' ? '마니또 확인 링크예요. 혼자 열어 보세요.\n' + url : url;
+    return C.composeCopy(state.copyMode, state.customMsg, url);
   }
 
   function topBar(title) {
@@ -131,10 +131,16 @@
   function renderSend() {
     var h = topBar('링크 보내기');
     var active = state.names.filter(function (n) { return state.absent.indexOf(n) < 0; });
+    var mode = state.copyMode === 'msg' || state.copyMode === 'custom' ? state.copyMode : 'link';
     h += '<p class="progress" id="progress">' + active.length + '명 중 ' + C.sentCount(state) + '명 보냄</p>' +
       '<fieldset class="mode"><legend>복사할 글</legend>' +
-      '<label><input type="radio" name="mode" value="link"' + (state.copyMode !== 'msg' ? ' checked' : '') + '> 링크만</label>' +
-      '<label><input type="radio" name="mode" value="msg"' + (state.copyMode === 'msg' ? ' checked' : '') + '> 안내 한 줄 + 링크</label>' +
+      '<label><input type="radio" name="mode" value="link"' + (mode === 'link' ? ' checked' : '') + '> 링크만</label>' +
+      '<label><input type="radio" name="mode" value="msg"' + (mode === 'msg' ? ' checked' : '') + '> 안내 한 줄 + 링크</label>' +
+      '<label><input type="radio" name="mode" value="custom"' + (mode === 'custom' ? ' checked' : '') + '> 안내 직접 쓰기 + 링크</label>' +
+      (mode === 'custom'
+        ? '<input id="custom-msg" type="text" maxlength="' + C.CUSTOM_MAX + '" placeholder="' + esc(C.DEFAULT_MSG) + '" value="' + esc(state.customMsg || '') + '">' +
+          '<p class="hint">링크 위에 한 줄로 붙어요. 비워 두면 링크만 복사해요.</p>'
+        : '') +
       '</fieldset>' +
       '<p class="hint">당근 채팅에서 그 사람에게 붙여 넣어 보내 주세요.</p>' +
       '<ul class="list">';
@@ -285,6 +291,7 @@
   });
 
   app.addEventListener('input', function (e) {
+    if (e.target.id === 'custom-msg') { state.customMsg = e.target.value; save(); }
     if (e.target.id === 'names') {
       var c = document.getElementById('count');
       if (c) c.textContent = C.parseNames(e.target.value).names.length + '명';
@@ -293,7 +300,12 @@
 
   app.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.name === 'mode') { state.copyMode = t.value; save(); }
+    if (t.name === 'mode') {
+      state.copyMode = t.value;
+      save();
+      render();
+      if (t.value === 'custom') { var cm = document.getElementById('custom-msg'); if (cm) cm.focus(); }
+    }
     if (t.dataset.act === 'toggle-sent') {
       var n = state.names[+t.dataset.i];
       if (t.checked) state.sent[n] = true; else delete state.sent[n];

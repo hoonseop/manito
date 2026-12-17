@@ -74,7 +74,8 @@ select { min-height: 56px; }
 .fallback { flex-basis: 100%; }
 .mode { border: 1px solid #ddd; border-radius: 10px; margin: 12px 0; }
 .mode label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
-.mode input { width: 22px; height: 22px; }
+.mode input[type=radio] { width: 22px; height: 22px; }
+.mode #custom-msg { margin-bottom: 4px; }
 
 .stage {
   min-height: 52vh;

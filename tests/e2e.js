@@ -99,6 +99,26 @@ async function main() {
   await rows.nth(18).locator('text=링크 복사').click();
   const copied2 = await page.evaluate(() => navigator.clipboard.readText());
   assert.ok(copied2.startsWith('마니또 확인 링크예요. 혼자 열어 보세요.\n' + BASE + 'm.html#'));
+  // 안내 직접 쓰기
+  assert.equal(await page.locator('#custom-msg').count(), 0);
+  await page.check('input[value=custom]');
+  await page.fill('#custom-msg', '  올해도 즐겁게 🎁 혼자 보세요!  ');
+  await page.reload();
+  assert.ok(await page.locator('#status').isVisible(), '다시 열면 첫 화면');
+  await page.click('text=링크 보내기');
+  assert.equal(await page.isChecked('input[value=custom]'), true, '고른 방식이 저장됨');
+  assert.equal(await page.inputValue('#custom-msg'), '  올해도 즐겁게 🎁 혼자 보세요!  ');
+  await page.locator('.send-row').nth(19).locator('text=링크 복사').click();
+  const copied3 = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(copied3.startsWith('올해도 즐겁게 🎁 혼자 보세요!\n' + BASE + 'm.html#'));
+  await page.fill('#custom-msg', '');
+  await page.locator('.send-row').nth(20).locator('text=링크 복사').click();
+  const copied4 = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(copied4.startsWith(BASE + 'm.html#') && !copied4.includes('\n'), '비우면 링크만');
+  await page.fill('#custom-msg', '올해도 즐겁게 🎁 혼자 보세요!');
+  for (const i of [19, 20]) await page.locator('.send-row').nth(i).locator('input[type=checkbox]').uncheck();
+  await shot(page, '3c-host-send-custom');
+  ok('안내 직접 쓰기: 저장, 복사, 비우면 링크만');
   await page.check('input[value=link]');
   await shot(page, '3-host-send');
   ok('보냄 표시 되돌리기, 복사 문구 선택');
