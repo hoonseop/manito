@@ -51,15 +51,17 @@ test('명단 읽기: 공백 제거, 빈 줄 무시, 중복 막기, 인원 제한
   assert.equal(C.parseNames(fake(40).join('\n')).error, null);
 });
 
-test('복사할 글: 링크만, 기본 안내, 직접 쓴 안내', () => {
+test('복사할 글: 링크만, 기본 안내, 직접 쓴 안내, 별칭님 접두사', () => {
   const url = 'https://hoonseop.github.io/manito/m.html#abc';
-  assert.equal(C.composeCopy('link', '무시', url), url);
-  assert.equal(C.composeCopy('msg', '무시', url), '마니또 확인 링크예요. 혼자 열어 보세요.\n' + url);
-  assert.equal(C.composeCopy('custom', '  올해도 🎁\n즐겁게  ', url), '올해도 🎁 즐겁게\n' + url);
-  assert.equal(C.composeCopy('custom', '   ', url), url);
-  assert.equal(C.composeCopy('custom', undefined, url), url);
-  assert.equal(C.composeCopy('custom', '가'.repeat(150), url), '가'.repeat(C.CUSTOM_MAX) + '\n' + url);
-  assert.equal(C.composeCopy(undefined, '', url), url);
+  assert.equal(C.composeCopy('link', '무시', url, '별칭1'), url, '링크만에는 접두사 없음');
+  assert.equal(C.composeCopy('msg', '무시', url, '별칭1'), '별칭1님, 마니또 확인 링크예요. 혼자 열어 보세요.\n' + url);
+  assert.equal(C.composeCopy('msg', '', url, '🍷와인러버✨'), '🍷와인러버✨님, 마니또 확인 링크예요. 혼자 열어 보세요.\n' + url);
+  assert.equal(C.composeCopy('custom', '  올해도 🎁\n즐겁게  ', url, '별칭2'), '별칭2님, 올해도 🎁 즐겁게\n' + url);
+  assert.equal(C.composeCopy('custom', '   ', url, '별칭2'), url, '비우면 링크만 (접두사만 남지 않음)');
+  assert.equal(C.composeCopy('custom', undefined, url, '별칭2'), url);
+  assert.equal(C.composeCopy('custom', '가'.repeat(150), url, '별칭3'), '별칭3님, ' + '가'.repeat(C.CUSTOM_MAX) + '\n' + url, '100자 제한은 접두사를 세지 않음');
+  assert.equal(C.composeCopy(undefined, '', url, '별칭3'), url);
+  assert.equal(C.composeCopy('msg', '', url), '마니또 확인 링크예요. 혼자 열어 보세요.\n' + url, '별칭이 없으면 접두사 없음');
 });
 
 test('기본 행사 이름에 연도', () => {

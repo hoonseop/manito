@@ -98,7 +98,7 @@ async function main() {
   await page.check('input[value=msg]');
   await rows.nth(18).locator('text=링크 복사').click();
   const copied2 = await page.evaluate(() => navigator.clipboard.readText());
-  assert.ok(copied2.startsWith('마니또 확인 링크예요. 혼자 열어 보세요.\n' + BASE + 'm.html#'));
+  assert.ok(copied2.startsWith(NAMES[18] + '님, 마니또 확인 링크예요. 혼자 열어 보세요.\n' + BASE + 'm.html#'));
   // 안내 직접 쓰기
   assert.equal(await page.locator('#custom-msg').count(), 0);
   await page.check('input[value=custom]');
@@ -110,7 +110,7 @@ async function main() {
   assert.equal(await page.inputValue('#custom-msg'), '  올해도 즐겁게 🎁 혼자 보세요!  ');
   await page.locator('.send-row').nth(19).locator('text=링크 복사').click();
   const copied3 = await page.evaluate(() => navigator.clipboard.readText());
-  assert.ok(copied3.startsWith('올해도 즐겁게 🎁 혼자 보세요!\n' + BASE + 'm.html#'));
+  assert.ok(copied3.startsWith(NAMES[19] + '님, 올해도 즐겁게 🎁 혼자 보세요!\n' + BASE + 'm.html#'));
   await page.fill('#custom-msg', '');
   await page.locator('.send-row').nth(20).locator('text=링크 복사').click();
   const copied4 = await page.evaluate(() => navigator.clipboard.readText());
