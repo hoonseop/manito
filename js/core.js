@@ -64,7 +64,8 @@
       absent: [],
       sent: {},
       undo: null,
-      copyMode: 'link'
+      copyMode: 'link',
+      customMsg: ''
     };
   }
 
@@ -146,6 +147,24 @@
     return seq;
   }
 
+  var DEFAULT_MSG = '마니또 확인 링크예요. 혼자 열어 보세요.';
+  var CUSTOM_MAX = 100;
+
+  // 직접 쓰는 안내: 한 줄로 만들고 앞뒤 공백을 지운다
+  function cleanMsg(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim().slice(0, CUSTOM_MAX);
+  }
+
+  // 복사할 글: link(링크만), msg(기본 안내 + 링크), custom(직접 쓴 안내 + 링크, 비었으면 링크만)
+  function composeCopy(mode, customMsg, url) {
+    if (mode === 'msg') return DEFAULT_MSG + '\n' + url;
+    if (mode === 'custom') {
+      var m = cleanMsg(customMsg);
+      return m ? m + '\n' + url : url;
+    }
+    return url;
+  }
+
   function linkInfo(state, giver) {
     return { id: state.id, name: state.name, giver: giver, receiver: receiverOf(state, giver) };
   }
@@ -182,6 +201,10 @@
     undoAbsent: undoAbsent,
     revealSequence: revealSequence,
     linkInfo: linkInfo,
+    DEFAULT_MSG: DEFAULT_MSG,
+    CUSTOM_MAX: CUSTOM_MAX,
+    cleanMsg: cleanMsg,
+    composeCopy: composeCopy,
     isValidState: isValidState
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
