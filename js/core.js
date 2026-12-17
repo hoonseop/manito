@@ -156,13 +156,14 @@
   }
 
   // 복사할 글: link(링크만), msg(기본 안내 + 링크), custom(직접 쓴 안내 + 링크, 비었으면 링크만)
-  function composeCopy(mode, customMsg, url) {
-    if (mode === 'msg') return DEFAULT_MSG + '\n' + url;
-    if (mode === 'custom') {
-      var m = cleanMsg(customMsg);
-      return m ? m + '\n' + url : url;
-    }
-    return url;
+  // 안내가 있으면 앞에 '별칭님, '을 붙인다 (링크를 받을 본인의 별칭)
+  function composeCopy(mode, customMsg, url, name) {
+    var m = '';
+    if (mode === 'msg') m = DEFAULT_MSG;
+    else if (mode === 'custom') m = cleanMsg(customMsg);
+    if (!m) return url;
+    var who = String(name || '').trim();
+    return (who ? who + '님, ' : '') + m + '\n' + url;
   }
 
   function linkInfo(state, giver) {

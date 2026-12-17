@@ -41,7 +41,7 @@
 
   function copyText(giver) {
     var url = linkFor(giver);
-    return C.composeCopy(state.copyMode, state.customMsg, url);
+    return C.composeCopy(state.copyMode, state.customMsg, url, giver);
   }
 
   function topBar(title) {
@@ -139,7 +139,7 @@
       '<label><input type="radio" name="mode" value="custom"' + (mode === 'custom' ? ' checked' : '') + '> 안내 직접 쓰기 + 링크</label>' +
       (mode === 'custom'
         ? '<input id="custom-msg" type="text" maxlength="' + C.CUSTOM_MAX + '" placeholder="' + esc(C.DEFAULT_MSG) + '" value="' + esc(state.customMsg || '') + '">' +
-          '<p class="hint">링크 위에 한 줄로 붙어요. 비워 두면 링크만 복사해요.</p>'
+          '<p class="hint">앞에 ‘별칭님, ’이 붙고, 링크 위에 한 줄로 들어가요. 비워 두면 링크만 복사해요.</p>'
         : '') +
       '</fieldset>' +
       '<p class="hint">당근 채팅에서 그 사람에게 붙여 넣어 보내 주세요.</p>' +
